@@ -34,6 +34,28 @@ import { SettingsDataView } from './components/SettingsDataView';
 export default function App() {
   const [appData, setAppData] = useState<AppDataPayload>(() => loadAppData());
   const [currentTab, setCurrentTab] = useState<NavTab>('dashboard');
+  const [quickCapture, setQuickCapture] = useState(false);
+  const [captureText, setCaptureText] = useState('');
+  const captureLead = () => {
+    const lines = captureText.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    if (!lines.length) return;
+    const phone = lines.find(x => /^\+?[\d\s().-]{8,}$/.test(x)) || '';
+    const email = lines.find(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)) || '';
+    const name = lines.find(x => x !== phone && x !== email) || '';
+    setLeadToEdit(null);
+    setQuickCapture(false);
+    setCaptureText('');
+    const lead: Lead = {
+      id: crypto.randomUUID(), contactName: name || 'New inquiry', phone, email,
+      businessOrProperty: '', serviceType: 'Other', leadSource: 'Other',
+      estimatedValue: 0, status: 'new', createdAt: new Date().toISOString(),
+      nextFollowUpDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10),
+      notes: lines.filter(x => x !== name && x !== phone && x !== email).join('\n')
+    };
+    setLeadToEdit(lead);
+    setIsLeadModalOpen(true);
+  };
+
 
   // Modals state
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
@@ -349,6 +371,14 @@ export default function App() {
           <button type="button" onClick={handleStartFresh} className="rounded-lg bg-slate-900 text-white px-4 py-2 font-semibold">Start with my own data</button>
         </div>
       )}
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4 no-print">
+        <button type="button" onClick={() => setQuickCapture(true)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold shadow-sm">+ Quick capture from a message</button>
+      </div>
+      {quickCapture && <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4"><section role="dialog" aria-modal="true" aria-label="Quick capture" className="bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl">
+        <h2 className="text-xl font-bold">Capture an inquiry</h2><p className="text-sm text-slate-600 mt-2">Paste a customer name, phone, email and request on separate lines. Review before saving.</p>
+        <textarea autoFocus value={captureText} onChange={e => setCaptureText(e.target.value)} rows={7} className="w-full border rounded-xl p-3 mt-4" placeholder={'Customer name\nPhone\nEmail\nRequest'} />
+        <div className="flex justify-end gap-3 mt-4"><button onClick={() => setQuickCapture(false)} className="px-4 py-2">Cancel</button><button disabled={!captureText.trim()} onClick={captureLead} className="bg-slate-900 text-white rounded-lg px-4 py-2 disabled:opacity-50">Review lead</button></div>
+      </section></div>}
       {/* Main Viewport Content */}
       <main
         className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 ${
