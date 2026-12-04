@@ -182,7 +182,7 @@ export default function App() {
               actualWonRevenue: alreadyWon ? l.actualWonRevenue : quote.total,
             };
           }
-          const shouldAdvanceStatus = l.status === 'new' || l.status === 'contacted';
+          const shouldAdvanceStatus = quote.status === 'sent' && (l.status === 'new' || l.status === 'contacted');
           return {
             ...l,
             quoteId: quote.id,
@@ -229,6 +229,9 @@ export default function App() {
 
       // If quote is accepted, also mark linked lead as won
       let leads = prev.leads;
+      if (targetQuote?.leadId && status === 'sent') {
+        leads = prev.leads.map((l) => l.id === targetQuote.leadId && (l.status === 'new' || l.status === 'contacted') ? { ...l, status: 'quote_sent', quoteId } : l);
+      }
       if (targetQuote?.leadId && status === 'accepted') {
         leads = prev.leads.map((l) =>
           l.id === targetQuote.leadId
@@ -257,7 +260,7 @@ export default function App() {
   const handleFollowUpOnQuote = (quote: Quote) => {
     // If quote is linked to lead, jump to that lead in follow-up assistant
     const linked = appData.leads.find(
-      (l) => l.id === quote.leadId || l.contactName.toLowerCase() === quote.customerName.toLowerCase()
+      (l) => l.id === quote.leadId
     );
     if (linked) {
       setFollowUpInitialLeadId(linked.id);
@@ -340,6 +343,12 @@ export default function App() {
         }}
       />
 
+      {appData.isDemo && currentTab !== 'dashboard' && (
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm text-amber-950" role="status">
+          <span><strong>Demo workspace:</strong> These are fictional examples, not real customer inquiries.</span>
+          <button type="button" onClick={handleStartFresh} className="rounded-lg bg-slate-900 text-white px-4 py-2 font-semibold">Start with my own data</button>
+        </div>
+      )}
       {/* Main Viewport Content */}
       <main
         className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 ${
