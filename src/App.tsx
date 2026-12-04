@@ -18,6 +18,7 @@ import {
   resetToDemoData,
   clearAllStorage,
 } from './utils/storage';
+import { PipelineStudio } from './components/PipelineStudio';
 import { Navbar, NavTab } from './components/Navbar';
 import { ToastContainer, ToastMessage } from './components/Toast';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -410,6 +411,7 @@ export default function App() {
           />
         )}
 
+        {currentTab === 'leads' && <PipelineStudio leads={appData.leads} profile={appData.profile} onStatus={handleUpdateLeadStatus} onEdit={lead => {setLeadToEdit(lead);setIsLeadModalOpen(true);}} onFollowUp={handleStartFollowUpForLead}/>}
         {currentTab === 'leads' && (
           <LeadsView
             leads={appData.leads}
