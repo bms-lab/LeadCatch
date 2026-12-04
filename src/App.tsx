@@ -18,6 +18,7 @@ import {
   resetToDemoData,
   clearAllStorage,
 } from './utils/storage';
+import { DailyGrowth } from './components/DailyGrowth';
 import { PipelineStudio } from './components/PipelineStudio';
 import { Navbar, NavTab } from './components/Navbar';
 import { ToastContainer, ToastMessage } from './components/Toast';
@@ -386,6 +387,7 @@ export default function App() {
           quotePrintPreview ? 'no-print' : ''
         }`}
       >
+        {currentTab === 'dashboard' && !appData.isDemo && <DailyGrowth leads={appData.leads} quotes={appData.quotes} profile={appData.profile} onFollowUp={handleStartFollowUpForLead} onQuote={handleCreateQuoteForLead} onAdd={()=>{setLeadToEdit(null);setIsLeadModalOpen(true);}} onReports={()=>setCurrentTab('reports')}/>}
         {currentTab === 'dashboard' && (
           <DashboardView
             leads={appData.leads}
