@@ -10,7 +10,7 @@ export function loadAppData(): AppDataPayload {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const initial = getInitialDemoData();
+      const initial = getBlankData();
       saveAppData(initial);
       return initial;
     }
@@ -19,9 +19,10 @@ export function loadAppData(): AppDataPayload {
     return sanitizePayload(parsed);
   } catch (error) {
     console.error('LeadCatch storage load error, resetting to fallback safe state:', error);
-    const fallback = getInitialDemoData();
+    const fallback = getBlankData();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
+      // Preserve unreadable source data for manual recovery; do not overwrite here.
+      localStorage.setItem(`${STORAGE_KEY}_recovery`, localStorage.getItem(STORAGE_KEY) || '');
     } catch {
       // Ignore write errors in restricted contexts
     }
