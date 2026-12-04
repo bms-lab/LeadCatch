@@ -74,6 +74,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     (l) => l.status !== 'won' && l.status !== 'lost' && isOverdue(l.nextFollowUpDate)
   ).length;
 
+  const recoveryQueue = leads.filter(l => l.status !== 'won' && l.status !== 'lost' && (isOverdue(l.nextFollowUpDate) || isDueToday(l.nextFollowUpDate))).sort((a,b) => b.estimatedValue - a.estimatedValue);
+  const recoveryValue = recoveryQueue.reduce((sum,l) => sum + l.estimatedValue, 0);
+  const pendingQuoteValue = quotes.filter(q => q.status === 'sent').reduce((sum,q) => sum + q.total, 0);
   return (
     <div className="space-y-6">
       {/* Top Welcome / Action Strip */}
@@ -140,6 +143,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       )}
 
+      <section className="rounded-2xl bg-slate-950 text-white p-6 sm:p-8 shadow-lg" aria-label="Revenue recovery command center">
+        <div className="flex flex-wrap justify-between items-start gap-5">
+          <div><p className="text-xs font-bold tracking-widest text-lime-300 uppercase">Revenue recovery / Today</p>
+          <h2 className="text-3xl sm:text-4xl font-bold mt-2 tracking-tight">{formatCurrency(recoveryValue, profile.currencySymbol)}</h2>
+          <p className="text-sm text-slate-300 mt-2">Potential value of opportunities requiring attention today or overdue. Not guaranteed revenue.</p></div>
+          <button onClick={() => recoveryQueue.length ? onNavigateToFollowUps(recoveryQueue[0].id) : onOpenCreateLead()} className="rounded-xl bg-lime-300 text-slate-950 font-bold px-5 py-3">{recoveryQueue.length ? 'Recover next opportunity' : 'Add an opportunity'}</button>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3 mt-6">
+          <div className="rounded-xl bg-white/10 p-4"><p className="text-xs text-slate-300">Actionable opportunities</p><p className="text-2xl font-bold">{recoveryQueue.length}</p></div>
+          <div className="rounded-xl bg-white/10 p-4"><p className="text-xs text-slate-300">Awaiting quote response</p><p className="text-2xl font-bold">{formatCurrency(pendingQuoteValue, profile.currencySymbol)}</p></div>
+        </div>
+        {recoveryQueue.length > 0 && <div className="mt-5 space-y-2">{recoveryQueue.slice(0,5).map(l => <button key={l.id} onClick={() => onNavigateToFollowUps(l.id)} className="w-full rounded-xl bg-white/10 hover:bg-white/20 p-3 flex items-center justify-between gap-3 text-left"><span><strong className="block">{l.contactName}</strong><span className="text-xs text-slate-300">{isOverdue(l.nextFollowUpDate) ? 'Overdue' : 'Due today'} · {l.serviceType}</span></span><span className="font-bold text-lime-300">{formatCurrency(l.estimatedValue, profile.currencySymbol)} →</span></button>)}</div>}
+      </section>
       {/* Overdue Alert Bar if any */}
       {overdueCount > 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
