@@ -76,7 +76,7 @@ export const FollowUpAssistantView: React.FC<FollowUpAssistantViewProps> = ({
     if (activeLead.quoteId) {
       return quotes.find((q) => q.id === activeLead.quoteId);
     }
-    return quotes.find((q) => q.customerName.toLowerCase() === activeLead.contactName.toLowerCase());
+    return quotes.find((q) => q.leadId === activeLead.id);
   }, [activeLead, quotes]);
 
   // If activeLead has quote_sent status, auto-select quote_followup template
@@ -137,7 +137,7 @@ export const FollowUpAssistantView: React.FC<FollowUpAssistantViewProps> = ({
   const handleMarkContacted = () => {
     if (!activeLead) return;
     const nextDate = addDaysISO(3);
-    onUpdateLeadFollowUp(activeLead.id, nextDate, 'contacted');
+    onUpdateLeadFollowUp(activeLead.id, nextDate, activeLead.status === 'new' ? 'contacted' : activeLead.status);
     onShowToast(
       'Status updated',
       `${activeLead.contactName} marked as Contacted. Next follow-up in 3 days.`,
