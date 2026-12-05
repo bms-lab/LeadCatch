@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { RevenueHome } from './components/RevenueHome';
 import { FinanceStudio } from './components/FinanceStudio';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
@@ -389,9 +390,10 @@ export default function App() {
           quotePrintPreview ? 'no-print' : ''
         }`}
       >
-        {currentTab === 'dashboard' && !appData.isDemo && <IntelligenceCenter leads={appData.leads} quotes={appData.quotes} profile={appData.profile} onFollowUp={handleStartFollowUpForLead} onQuote={handleCreateQuoteForLead}/>}
-        {currentTab === 'dashboard' && !appData.isDemo && <DailyGrowth leads={appData.leads} quotes={appData.quotes} profile={appData.profile} onFollowUp={handleStartFollowUpForLead} onQuote={handleCreateQuoteForLead} onAdd={()=>{setLeadToEdit(null);setIsLeadModalOpen(true);}} onReports={()=>setCurrentTab('reports')}/>}
-        {currentTab === 'dashboard' && (
+        {currentTab === 'dashboard' && <RevenueHome leads={appData.leads} quotes={appData.quotes} profile={appData.profile} isDemo={!!appData.isDemo} onAdd={()=>{setLeadToEdit(null);setIsLeadModalOpen(true);}} onCapture={()=>setQuickCapture(true)} onFollowUp={handleStartFollowUpForLead} onQuote={handleCreateQuoteForLead} onReports={()=>setCurrentTab('reports')} onStartFresh={handleStartFresh} onPipeline={()=>setCurrentTab('leads')}/>}
+        {currentTab === 'intelligence' && <IntelligenceCenter leads={appData.leads} quotes={appData.quotes} profile={appData.profile} onFollowUp={handleStartFollowUpForLead} onQuote={handleCreateQuoteForLead}/>}
+        {currentTab === 'daily' && <DailyGrowth leads={appData.leads} quotes={appData.quotes} profile={appData.profile} onFollowUp={handleStartFollowUpForLead} onQuote={handleCreateQuoteForLead} onAdd={()=>{setLeadToEdit(null);setIsLeadModalOpen(true);}} onReports={()=>setCurrentTab('reports')}/>}
+        {currentTab === 'overview' && (
           <DashboardView
             leads={appData.leads}
             quotes={appData.quotes}
