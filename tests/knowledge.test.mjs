@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {retrieve,authorizeProposal,evaluateRetrieval} from '../src/utils/knowledge.mjs';
+const docs=[{id:'a',title:'Services',text:'Nettoyage professionnel à Rabat'},{id:'b',title:'سياسة',text:'الدفع عند التسليم'}];
+test('French accented retrieval',()=>assert.equal(retrieve('nettoyage professionnel',docs)[0].id,'a:0'));
+test('Arabic retrieval',()=>assert.equal(retrieve('الدفع',docs)[0].id,'b:0'));
+test('no evidence means abstention',()=>assert.deepEqual(retrieve('unknownword',docs),[]));
+test('evaluation top1',()=>assert.equal(evaluateRetrieval('nettoyage',docs,'a').top1,true));
+test('approval required',()=>assert.equal(authorizeProposal({action:'quote',leadId:'a'},false,['a']),false));
+test('unknown tool blocked',()=>assert.equal(authorizeProposal({action:'send',leadId:'a'},true,['a']),false));
+test('inactive lead blocked',()=>assert.equal(authorizeProposal({action:'quote',leadId:'b'},true,['a']),false));
+test('review approved active lead',()=>assert.equal(authorizeProposal({action:'followup',leadId:'a'},true,['a']),true));
