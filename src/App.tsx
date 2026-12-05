@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { FinanceStudio } from './components/FinanceStudio';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   AppDataPayload,
@@ -469,6 +470,7 @@ export default function App() {
           />
         )}
 
+        {currentTab === 'finance' && <FinanceStudio/>}
         {currentTab === 'reports' && (
           <ReportsView
             leads={appData.leads}
