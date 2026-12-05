@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Menu, X } from 'lucide-react';
 import { LeadCatchLogo } from './Logo';
 
-export type NavTab = 'dashboard' | 'leads' | 'quotes' | 'followups' | 'reports' | 'settings';
+export type NavTab = 'dashboard' | 'leads' | 'quotes' | 'followups' | 'reports' | 'settings' | 'finance';
 
 interface NavbarProps {
   currentTab: NavTab;
@@ -23,6 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'quotes', label: 'Quotes' },
     { id: 'followups', label: 'Follow-Ups' },
     { id: 'reports', label: 'Reports' },
+    { id: 'finance', label: 'Finance' },
     { id: 'settings', label: 'Settings & Data' },
   ];
 
@@ -47,7 +48,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Zone 2: Concise single-line navigation links */}
-          <nav className="hidden md:flex items-center gap-1 sm:gap-2">
+          <nav className="hidden xl:flex items-center gap-1 sm:gap-2">
             {navLinks.map((link) => {
               const isActive = currentTab === link.id;
               return (
@@ -81,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+              className="xl:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -92,7 +93,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1">
+        <div className="xl:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1">
           {navLinks.map((link) => {
             const isActive = currentTab === link.id;
             return (
